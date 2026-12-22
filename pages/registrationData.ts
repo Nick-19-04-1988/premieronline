@@ -1,17 +1,60 @@
 import type { RegistrationData } from '../pages/registration.ts';
 
-export const testData: RegistrationData = {
-    firstName: 'place',
+const firstNames = [
+    'Alexander',
+    'Sophia',
+    'Daniel',
+    'Victoria',
+    'Adrian',
+    'Emilia',
+];
+const lastNames = [
+    'Bennett',
+    'Sterling',
+    'Carter',
+    'Hayes',
+    'Morgan',
+    'Sinclair',
+];
 
-    lastName: 'holder',
+const pick = (list: string[]) => list[Math.floor(Math.random() * list.length)];
+const randomChar = (chars: string) =>
+    chars[Math.floor(Math.random() * chars.length)];
 
-    email: 'examble@gmail.com',
+export const generatePassword = (length = 8) => {
+    const upper = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    const lower = 'abcdefghijklmnopqrstuvwxyz';
+    const digits = '0123456789';
 
-    password: 'superParol123',
+    const chars = [randomChar(upper), randomChar(lower), randomChar(digits)];
 
-    confirmPassword: 'superParol123',
+    while (chars.length < length) {
+        chars.push(randomChar(upper + lower + digits));
+    }
+
+    for (let i = chars.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [chars[i], chars[j]] = [chars[j], chars[i]];
+    }
+
+    return chars.join('');
 };
 
-export const mismatchedConfirmPassword = 'otherParol456';
+export const uniqueEmail = (name = 'user') =>
+    `${name}.${Date.now()}@example.com`.toLowerCase();
 
-export const uniqueEmail = () => `user+${Date.now()}@example.com`;
+export const createUser = (): RegistrationData => {
+    const firstName = pick(firstNames);
+    const lastName = pick(lastNames);
+    const password = generatePassword();
+
+    return {
+        firstName,
+        lastName,
+        email: uniqueEmail(`${firstName}.${lastName}`),
+        password,
+        confirmPassword: password,
+    };
+};
+
+export const mismatchedConfirmPassword = 'OtherParol456';

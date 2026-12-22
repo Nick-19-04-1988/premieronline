@@ -1,6 +1,9 @@
 import { test } from '@playwright/test';
 import { Registration } from '../pages/registration.ts';
-import { testData, uniqueEmail } from '../pages/registrationData.ts';
+import {
+    createUser,
+    mismatchedConfirmPassword,
+} from '../pages/registrationData.ts';
 
 test.describe('Registration page', () => {
     let registration: Registration;
@@ -17,8 +20,9 @@ test.describe('Registration page', () => {
     });
 
     test('inputs accept values', async () => {
-        await registration.fillForm(testData);
-        await registration.expectFormValues(testData);
+        const user = createUser();
+        await registration.fillForm(user);
+        await registration.expectFormValues(user);
     });
 
     test('password visibility toggles work both ways', async () => {
@@ -26,7 +30,7 @@ test.describe('Registration page', () => {
     });
 
     test('successful registration', async () => {
-        await registration.register({ ...testData, email: uniqueEmail() });
+        await registration.register(createUser());
         await registration.expectRegistrationSucceeded();
     });
 
@@ -37,9 +41,8 @@ test.describe('Registration page', () => {
 
     test('mismatched passwords do not register', async () => {
         await registration.fillForm({
-            ...testData,
-            email: uniqueEmail(),
-            confirmPassword: 'otherParol456',
+            ...createUser(),
+            confirmPassword: mismatchedConfirmPassword,
         });
         await registration.submit();
         await registration.expectStillOnRegistration();
