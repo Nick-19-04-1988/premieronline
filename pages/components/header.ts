@@ -6,8 +6,8 @@ export class Header {
     readonly elements: {
         events: { locator: Locator; expectedUrl: RegExp };
         ratings: { locator: Locator; expectedUrl: RegExp };
-        help: { locator: Locator; expectedUrl: RegExp };
-        languageSwitcher: { locator: Locator; expectedUrl: RegExp };
+        help: { locator: Locator };
+        languageSwitcher: { locator: Locator };
         search: { locator: Locator };
         SignIn: { locator: Locator; expectedUrl: RegExp };
         createAccount: { locator: Locator; expectedUrl: RegExp };
@@ -24,7 +24,7 @@ export class Header {
                 locator: page
                     .getByRole('banner')
                     .getByRole('link', { name: 'Events' }),
-                expectedUrl: /events/,
+                expectedUrl: /calendar/,
             },
             ratings: {
                 locator: page
@@ -35,14 +35,12 @@ export class Header {
             help: {
                 locator: page
                     .getByRole('banner')
-                    .getByRole('link', { name: 'Help' }),
-                expectedUrl: /\/help|\/faq/,
+                    .getByText('Help', { exact: true }),
             },
             languageSwitcher: {
                 locator: page
                     .getByRole('banner')
-                    .getByRole('link', { name: 'عربى' }),
-                expectedUrl: /ar/,
+                    .getByText('عربى', { exact: true }),
             },
             search: {
                 locator: page
@@ -50,7 +48,7 @@ export class Header {
                     .locator(
                         'input[type="search"], input[placeholder*="Search" i], button[aria-label*="Search" i]',
                     )
-                    .first(),
+                    .filter({ visible: true }),
             },
             SignIn: {
                 locator: page

@@ -1,18 +1,19 @@
 import { expect, Locator, Page } from '@playwright/test';
+import { PasswordField } from './components/passwordField.ts';
+import { InputField } from './components/inputField.ts';
 
+export interface LoginData {
+    email: string;
+    password: string;
+}
 export class Autorization {
     readonly page: Page;
     readonly url = '/action/dologin';
     readonly title = 'Login';
 
     readonly elements: {
-        email: { locator: Locator; placeholder: string; testValue: string };
-        password: {
-            locator: Locator;
-            placeholder: string;
-            testValue: string;
-            toggleButton: Locator;
-        };
+        email: InputField;
+        password: PasswordField;
         signInButton: { locator: Locator };
         forgotPasswordLink: { locator: Locator; expectedUrl: string };
         createAccountLink: { locator: Locator; expectedUrl: RegExp };
@@ -21,21 +22,9 @@ export class Autorization {
 
     constructor(page: Page) {
         this.page = page;
-
-        const passwordInput = page.locator('input[name="password"]');
-
         this.elements = {
-            email: {
-                locator: page.locator('input[name="email"]'),
-                placeholder: 'Email address',
-                testValue: 'examble@gmail.com',
-            },
-            password: {
-                locator: passwordInput,
-                placeholder: 'Password',
-                testValue: 'Pass12345',
-                toggleButton: passwordInput.locator('../..').locator('button'),
-            },
+            email: new InputField(page, 'email', 'Email address'),
+            password: new PasswordField(page, 'password', 'Password'),
             signInButton: {
                 locator: page.locator('button[type="submit"]', {
                     hasText: 'Sign in',
@@ -77,19 +66,22 @@ export class Autorization {
         }
     }
 
-    async checkInputsPlaceholdersAndFill() {
-        for (const item of Object.values(this.elements)) {
-            if ('placeholder' in item) {
-                await expect(item.locator).toHaveAttribute(
-                    'placeholder',
-                    item.placeholder,
-                );
-                await item.locator.fill(item.testValue);
-                await expect(item.locator).toHaveValue(item.testValue);
-            }
+    async checkPlaceholders() {
+        const { email, password } = this.elements;
+        for (const { locator, placeholder } of [email, password]) {
+            await expect(locator).toHaveAttribute('placeholder', placeholder);
         }
     }
 
+    async fillForm(data: LoginData) {
+        await this.elements.email.locator.fill(data.email);
+        await this.elements.password.locator.fill(data.password);
+    }
+
+    async checkFormValues(data: LoginData) {
+        await expect(this.elements.email.locator).toHaveValue(data.email);
+        await expect(this.elements.password.locator).toHaveValue(data.password);
+    }
     async checkPasswordToggle() {
         const { locator, toggleButton } = this.elements.password;
         await expect(locator).toHaveAttribute('type', 'password');
