@@ -1,5 +1,6 @@
 import type { RegistrationData } from '../pages/registration.ts';
 
+// Имена, из которых случайно выбирается одно
 const firstNames = [
     'Alexander',
     'Sophia',
@@ -8,6 +9,8 @@ const firstNames = [
     'Adrian',
     'Emilia',
 ];
+
+// Фамилии, из которых случайно выбирается одна
 const lastNames = [
     'Bennett',
     'Sterling',
@@ -17,10 +20,15 @@ const lastNames = [
     'Sinclair',
 ];
 
+// Возвращает случайный элемент списка
 const pick = (list: string[]) => list[Math.floor(Math.random() * list.length)];
+
+// Возвращает случайный символ строки
 const randomChar = (chars: string) =>
     chars[Math.floor(Math.random() * chars.length)];
 
+// Создаёт случайный пароль. В нём всегда есть заглавная буква, строчная
+// буква и цифра, остальные символы случайные, в конце всё перемешивается
 export const generatePassword = (length = 8) => {
     const upper = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
     const lower = 'abcdefghijklmnopqrstuvwxyz';
@@ -40,9 +48,11 @@ export const generatePassword = (length = 8) => {
     return chars.join('');
 };
 
+// Создаёт уникальную почту: добавляет к имени текущее время
 export const uniqueEmail = (name = 'user') =>
     `${name}.${Date.now()}@example.com`.toLowerCase();
 
+// Создаёт нового случайного пользователя для регистрации
 export const createUser = (): RegistrationData => {
     const firstName = pick(firstNames);
     const lastName = pick(lastNames);
@@ -57,4 +67,5 @@ export const createUser = (): RegistrationData => {
     };
 };
 
+// Повтор пароля, который не совпадает с основным
 export const mismatchedConfirmPassword = 'OtherParol456';

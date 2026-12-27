@@ -1,7 +1,8 @@
 import { expect, Locator, Page } from '@playwright/test';
+import { BasePage } from '../basePage.ts';
 
-export class Header {
-    readonly page: Page;
+// Шапка сайта
+export class Header extends BasePage {
     readonly logo: Locator;
     readonly elements: {
         events: { locator: Locator; expectedUrl: RegExp };
@@ -13,8 +14,10 @@ export class Header {
         createAccount: { locator: Locator; expectedUrl: RegExp };
     };
 
+    // Находит логотип и элементы шапки. expectedUrl указан только у ссылок,
+    // которые открывают другую страницу
     constructor(page: Page) {
-        this.page = page;
+        super(page);
         this.logo = page
             .getByRole('banner')
             .locator('a img[src*="logo.svg"]')
@@ -24,13 +27,13 @@ export class Header {
                 locator: page
                     .getByRole('banner')
                     .getByRole('link', { name: 'Events' }),
-                expectedUrl: /calendar/,
+                expectedUrl: /\/calendar/,
             },
             ratings: {
                 locator: page
                     .getByRole('banner')
                     .getByRole('link', { name: 'Ratings' }),
-                expectedUrl: /ratings/,
+                expectedUrl: /\/event-ratings/,
             },
             help: {
                 locator: page
@@ -66,26 +69,39 @@ export class Header {
             },
         };
     }
+
+    // Открывает главную. Ждёт 'load', потому что с 'networkidle'
+    // она может зависнуть
+    async open() {
+        await this.goto('/', 'load');
+    }
+
+    // Проверяет, что логотип виден и у него верная картинка
     async checkLogo() {
-        await expect(this.logo).toBeVisible();
+        await this.expectVisible(this.logo);
         await expect(this.logo).toHaveAttribute('src', '/images/logo.svg');
     }
+
+    // Открывает календарь, нажимает на логотип и проверяет возврат на главную
     async checkLogoBackHome() {
-        await this.page.goto('/calendar');
-        await this.logo.click();
+        await this.goto('/calendar', 'load');
+        await this.click(this.logo);
         await expect(this.page).toHaveURL('/');
     }
+
+    // Проверяет, что все элементы шапки видны
     async checkElementsVisible() {
         for (const item of Object.values(this.elements)) {
-            await expect(item.locator).toBeVisible();
+            await this.expectVisible(item.locator);
         }
     }
+
+    // Проверяет, куда ведут ссылки шапки. Элементы без expectedUrl пропускает
     async checkElementsUrls() {
         for (const item of Object.values(this.elements)) {
             if ('expectedUrl' in item) {
-                await this.page.goto('/');
-                await item.locator.click();
-                await expect(this.page).toHaveURL(item.expectedUrl);
+                await this.open();
+                await this.checkLink(item.locator, item.expectedUrl);
             }
         }
     }

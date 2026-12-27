@@ -1,19 +1,21 @@
-import { expect, Page } from '@playwright/test';
+import { expect } from '@playwright/test';
+import { BasePage } from './basePage.ts';
 
-export class HomePages {
-    readonly page: Page;
-    constructor(page: Page) {
-        this.page = page;
+// Главная страница
+export class HomePages extends BasePage {
+    readonly url = '/';
+    readonly title =
+        'Premier Online - leading provider of online event registration for sports events';
+
+    // Открывает главную. Ждёт 'load', потому что с 'networkidle'
+    // она может зависнуть
+    async open() {
+        await this.goto(this.url, 'load');
     }
-    async openHomePage() {
-        await this.page.goto('/');
-    }
-    async checkURL() {
-        await expect(this.page).toHaveURL('/');
-    }
-    async checkTitle() {
-        await expect(this.page).toHaveTitle(
-            'Premier Online - leading provider of online event registration for sports events',
-        );
+
+    // Проверяет адрес и заголовок страницы
+    async checkPageMeta() {
+        await expect(this.page).toHaveURL(this.url);
+        await expect(this.page).toHaveTitle(this.title);
     }
 }

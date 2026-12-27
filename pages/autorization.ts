@@ -1,13 +1,16 @@
 import { expect, Locator, Page } from '@playwright/test';
+import { BasePage } from './basePage.ts';
 import { PasswordField } from './components/passwordField.ts';
 import { InputField } from './components/inputField.ts';
 
+// Данные для входа
 export interface LoginData {
     email: string;
     password: string;
 }
-export class Autorization {
-    readonly page: Page;
+
+// Страница входа
+export class Autorization extends BasePage {
     readonly url = '/action/dologin';
     readonly title = 'Login';
 
@@ -20,8 +23,10 @@ export class Autorization {
         registerAsGuestLink: { locator: Locator; expectedUrl: RegExp };
     };
 
+    // Находит на странице поля, кнопку и ссылки. Create Account и Register
+    // as a Guest ищет внутри main, чтобы не взять ссылку из шапки
     constructor(page: Page) {
-        this.page = page;
+        super(page);
         this.elements = {
             email: new InputField(page, 'email', 'Email address'),
             password: new PasswordField(page, 'password', 'Password'),
@@ -51,44 +56,51 @@ export class Autorization {
         };
     }
 
+    // Открывает страницу входа
     async open() {
-        await this.page.goto(this.url, { waitUntil: 'networkidle' });
+        await this.goto(this.url);
     }
 
+    // Проверяет адрес и заголовок страницы
     async checkPageMeta() {
         await expect(this.page).toHaveURL(this.url);
         await expect(this.page).toHaveTitle(this.title);
     }
 
-    async checkElementsVisible() {
-        for (const item of Object.values(this.elements)) {
-            await expect(item.locator).toBeVisible();
-        }
+    // Проверяет поля email и пароля до ввода
+    async checkInputs() {
+        await this.checkInput(this.elements.email);
+        await this.checkInput(this.elements.password);
     }
 
-    async checkPlaceholders() {
-        const { email, password } = this.elements;
-        for (const { locator, placeholder } of [email, password]) {
-            await expect(locator).toHaveAttribute('placeholder', placeholder);
-        }
+    // Проверяет кнопку показа пароля и кнопку Sign in
+    async checkButtons() {
+        await this.checkButton(this.elements.password.toggleButton);
+        await this.checkButton(this.elements.signInButton.locator);
     }
 
+    // Вводит email и пароль, но не отправляет форму
     async fillForm(data: LoginData) {
-        await this.elements.email.locator.fill(data.email);
-        await this.elements.password.locator.fill(data.password);
+        await this.fill(this.elements.email.locator, data.email);
+        await this.fill(this.elements.password.locator, data.password);
     }
 
+    // Проверяет, что в полях стоят введённые значения
     async checkFormValues(data: LoginData) {
         await expect(this.elements.email.locator).toHaveValue(data.email);
         await expect(this.elements.password.locator).toHaveValue(data.password);
     }
+
+    // Нажимает на кнопку показа и проверяет, что скрытый пароль стал виден
     async checkPasswordToggle() {
         const { locator, toggleButton } = this.elements.password;
         await expect(locator).toHaveAttribute('type', 'password');
-        await toggleButton.click();
+        await this.click(toggleButton);
         await expect(locator).toHaveAttribute('type', 'text');
     }
 
+    // Проверяет, куда ведут ссылки под формой.
+    // Перед каждой ссылкой заново открывает страницу входа
     async checkAdditionalLinks() {
         const links = [
             this.elements.forgotPasswordLink,
@@ -98,14 +110,23 @@ export class Autorization {
 
         for (const link of links) {
             await this.open();
-            await link.locator.click();
-            await expect(this.page).toHaveURL(link.expectedUrl);
+            await this.checkLink(link.locator, link.expectedUrl);
         }
     }
 
-    async login(email: string, password: string) {
-        await this.elements.email.locator.fill(email);
-        await this.elements.password.locator.fill(password);
-        await this.elements.signInButton.locator.click();
+    // Заполняет форму и нажимает Sign in
+    async login(data: LoginData) {
+        await this.fillForm(data);
+        await this.click(this.elements.signInButton.locator);
+    }
+
+    // Проверяет, что на странице появился указанный текст ошибки
+    async checkErrorVisible(text: string) {
+        await this.expectVisible(this.page.getByText(text));
+    }
+
+    // Проверяет, что вход не выполнен и мы остались на этой странице
+    async checkStillOnLogin() {
+        await expect(this.page).toHaveURL(this.url);
     }
 }

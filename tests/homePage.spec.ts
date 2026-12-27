@@ -1,55 +1,43 @@
-import { expect, test } from '@playwright/test';
+import { test } from '@playwright/test';
 import { Header } from '../pages/components/header.ts';
+import { HomePages } from '../pages/homePage.ts';
 
-test.describe('Header', () => {
+test.describe('Главная страница', () => {
+    // Открывает главную, проверяет адрес и заголовок
+    test('адрес и заголовок верны', async ({ page }) => {
+        const homePage = new HomePages(page);
+
+        await homePage.open();
+        await homePage.checkPageMeta();
+    });
+});
+
+test.describe('Шапка сайта', () => {
+    let header: Header;
+
+    // Перед каждым тестом открывает главную страницу
     test.beforeEach(async ({ page }) => {
-        await page.goto('https://www.premieronline.com/');
+        header = new Header(page);
+        await header.open();
     });
 
-    test('елементи header видимі', async ({ page }) => {
-        const header = new Header(page);
-
+    // Проверяет, что видны все элементы шапки
+    test('элементы шапки видны', async () => {
         await header.checkElementsVisible();
     });
 
-    test('логотип видимий', async ({ page }) => {
-        const logo = page
-            .getByRole('banner')
-            .getByRole('link')
-            .filter({ has: page.getByRole('img') })
-            .first();
-
-        await expect(logo).toBeVisible();
+    // Проверяет видимость и картинку логотипа
+    test('логотип виден', async () => {
+        await header.checkLogo();
     });
 
-    test('логотип веде на головну', async ({ page }) => {
-        await page.goto('https://www.premieronline.com/calendar');
-
-        await page
-            .getByRole('banner')
-            .getByRole('link')
-            .filter({ has: page.getByRole('img') })
-            .first()
-            .click();
-
-        await expect(page).toHaveURL('https://www.premieronline.com/');
+    // Переходит в календарь и возвращается на главную через логотип
+    test('логотип ведёт на главную', async () => {
+        await header.checkLogoBackHome();
     });
 
-    test('Events веде на календар', async ({ page }) => {
-        await page
-            .getByRole('banner')
-            .getByRole('link', { name: 'Events', exact: true })
-            .click();
-
-        await expect(page).toHaveURL(/\/calendar/);
-    });
-
-    test('Ratings веде на рейтинги', async ({ page }) => {
-        await page
-            .getByRole('banner')
-            .getByRole('link', { name: 'Ratings', exact: true })
-            .click();
-
-        await expect(page).toHaveURL(/\/event-ratings/);
+    // Проверяет ссылки Events, Ratings, Sign in и Create Account
+    test('ссылки шапки ведут на нужные страницы', async () => {
+        await header.checkElementsUrls();
     });
 });
